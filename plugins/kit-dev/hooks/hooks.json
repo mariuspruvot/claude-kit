@@ -1,0 +1,17 @@
+{
+  "description": "Refuse edits that lower the quality bar: new lint or type suppressions, test skips, removed tests, lowered coverage thresholds",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --quiet --script \"${CLAUDE_PLUGIN_ROOT}/hooks/quality_guard.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

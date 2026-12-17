@@ -1,0 +1,15 @@
+{
+  "name": "kit-dev",
+  "description": "Development workflow and quality gates: /implement (approved plan to PR, inline), /pr, the implementer agent for parallel work, clean-code-python rules, and a PreToolUse hook that refuses new suppressions and weakened tests.",
+  "author": {
+    "name": "Marius Pruvot"
+  },
+  "keywords": [
+    "implementation",
+    "tdd",
+    "clean-code",
+    "code-review",
+    "quality-gates",
+    "agents"
+  ]
+}

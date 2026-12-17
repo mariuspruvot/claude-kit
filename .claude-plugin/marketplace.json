@@ -1,0 +1,19 @@
+{
+  "name": "claude-kit",
+  "description": "Marius Pruvot's generic Claude Code skills and agents: orchestration of large topics and development agents.",
+  "owner": {
+    "name": "Marius Pruvot"
+  },
+  "plugins": [
+    {
+      "name": "kit-orchestrate",
+      "source": "./plugins/kit-orchestrate",
+      "description": "Work an epic one batch per session from three short state files: the /orchestrate skill."
+    },
+    {
+      "name": "kit-dev",
+      "source": "./plugins/kit-dev",
+      "description": "Development workflow and quality gates: /implement, /pr, the implementer agent, clean-code rules and a hook that refuses suppressions and weakened tests."
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Git pre-commit hook: refuse a commit whose staged content holds company-specific data.
+# Install once per clone: git config core.hooksPath scripts/hooks
+exec "$(git rev-parse --show-toplevel)/scripts/check_no_company_data.sh" --staged

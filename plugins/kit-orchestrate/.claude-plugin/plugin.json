@@ -1,0 +1,15 @@
+{
+  "name": "kit-orchestrate",
+  "description": "Work an epic one batch per session from three short state files (contract, progress, decisions): the /orchestrate skill (init, resume one batch, list). Per-machine settings live in ~/.config/claude-kit/orchestrate.md, plus one orchestrate/<name>.md per extra profile.",
+  "author": {
+    "name": "Marius Pruvot"
+  },
+  "keywords": [
+    "orchestration",
+    "planning",
+    "workflow"
+  ],
+  "dependencies": [
+    "kit-dev"
+  ]
+}
