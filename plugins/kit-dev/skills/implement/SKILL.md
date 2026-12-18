@@ -23,7 +23,7 @@ Conventions (base branch, branch name, commit format, worktree location, PR targ
 
 ## 2. Each task, in order
 
-1. Write the test for the new behaviour or the bug (Read an existing test file before adding to it). Run only that test and show the failure: it must fail for the expected reason (an assertion, not an import error). A pure refactor or config change needs no new test: say so.
+1. Write the test for the new behaviour or the bug (open an existing test file with the Read tool before editing it: a `cat` or `grep` does not count, and Edit refuses a file it has not read). Run only that test and show the failure: it must fail for the expected reason (an assertion, not an import error). A pure refactor or config change needs no new test: say so.
 2. Write the least code that makes it pass. Run that test again, plus the tests of the module you touched.
 3. One commit for the task, in the repo's format.
 
