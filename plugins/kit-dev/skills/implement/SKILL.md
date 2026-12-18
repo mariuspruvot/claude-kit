@@ -1,7 +1,7 @@
 ---
 name: implement
 description: |
-  Builds an approved implementation plan in a git worktree: test first, checks green, review, one checkpoint before push, then the PR. Use on "/implement <plan path>". Not for work that has no written plan yet.
+  Builds an approved implementation plan in a git worktree: test first, checks once at the end, one checkpoint before push, then the PR. Use on "/implement <plan path>". Not for work that has no written plan yet.
 argument-hint: "<plan path>"
 disable-model-invocation: true
 ---
@@ -9,6 +9,8 @@ disable-model-invocation: true
 # Implement an approved plan
 
 Run it in a fresh session (`/clear` first): the plan file is the hand-off, so the context holds the plan and the code it touches, nothing else. You write the code yourself, in this session.
+
+The plan carries the value: its scope, decisions and file pointers. This skill stays thin on purpose: build what the plan says, prove it with tests, check once, stop before push.
 
 Conventions (base branch, branch name, commit format, worktree location, PR target and footer) come from the user's rules and the repo's CLAUDE.md. Where they say nothing: base = the default branch, branch `feat/<slug>` or `fix/<slug>`, worktree `../<repo>-<slug>`, conventional commits.
 
@@ -21,19 +23,21 @@ Conventions (base branch, branch name, commit format, worktree location, PR targ
 
 ## 2. Each task, in order
 
-1. Write the test for the new behaviour or the bug. Run it and show the failure: it must fail for the expected reason (an assertion, not an import error). A pure refactor or config change needs no new test: say so.
-2. Write the least code that makes it pass, then clean up with the tests green.
-3. Run the repo's tests, lint and typecheck (commands from its CLAUDE.md), quiet output: failures only (`-q`, no full logs in the conversation). Fix what fails; never skip, delete or loosen a test.
-4. One commit for the task, in the repo's format.
+1. Write the test for the new behaviour or the bug (open an existing test file with the Read tool before editing it: a `cat` or `grep` does not count, and Edit refuses a file it has not read). Run only that test and show the failure: it must fail for the expected reason (an assertion, not an import error). A pure refactor or config change needs no new test: say so.
+2. Write the least code that makes it pass. Run that test again, plus the tests of the module you touched.
+3. One commit for the task, in the repo's format.
+
+No full test suite, lint or typecheck per task: they run once, in step 3.
 
 Independent repos (or disjoint files) with substantial work: hand each to a `kit-dev:implementer` agent in parallel, with a self-contained brief (the task verbatim, the worktree path, the commit rule, "never push"), then check each `git log -1` and `git status` yourself. Otherwise stay inline.
 
 The plan is the scope. The plan turns out wrong, ambiguous or incomplete: stop and ask, do not improvise around it.
 
-## 3. Finish the branch
+## 3. Check once
 
-1. Large diff or visible duplication: run `/simplify`, then the checks. Green: commit as `refactor`. Red: discard its changes (`git checkout -- <files>`) and go on without it.
-2. Run `/code-review` on the branch diff against `origin/<base>`. Fix what is worth fixing in one pass, checks again, one commit. No second review.
+Per repo, once all tasks are committed: the repo's tests for the touched area, lint and typecheck (commands from its CLAUDE.md), quiet output: failures only (`-q`, no full logs in the conversation). Fix what fails, rerun only what failed, one commit. Never skip, delete or loosen a test.
+
+Then read your own diff against `origin/<base>` once, against the plan: every change maps to a task, no suppression comment, no issue key in code, no assertion that passes on any error. No review subagent: the user asks for `/code-review` when the diff needs one.
 
 ## 4. Checkpoint, the only one
 
