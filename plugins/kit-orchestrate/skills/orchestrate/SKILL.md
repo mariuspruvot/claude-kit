@@ -1,14 +1,14 @@
 ---
 name: orchestrate
 description: |
-  Works an epic (several batches, often several repos, over days) one batch per session, from three short state files: contract, progress, decisions. The session checks reality, plans the batch with the user and hands it to /implement. Not for a single ticket: use a plan and /implement directly.
-argument-hint: "init <slug> [profile] | <slug> | list"
+  Works an epic (several batches, often several repos, over days) one batch per session, from three short state files: contract, progress, decisions. `<slug>` plans one batch with the user and hands it to /implement; `<slug> sync` checks reality and follows up what moved. Not for a single ticket: use a plan and /implement directly.
+argument-hint: "init <slug> [profile] | <slug> | <slug> sync | list"
 disable-model-invocation: true
 ---
 
 # Orchestrate an epic
 
-The user is the orchestrator; this session is their hands for one batch. It reads the state, checks it against reality, plans the batch with the user, writes the plan, and stops at `/clear` then `/implement <plan>`. The next session picks up from the files.
+The user is the orchestrator; this session is their hands for one batch. It reads the state, plans the batch with the user, writes the plan, and stops at `/clear` then `/implement <plan>`. Follow-up of earlier batches (tracker stages, announcements, archive) is a separate `sync` session, so the planning session keeps a small context: every call rereads it. The next session picks up from the files.
 
 ## Config
 
@@ -33,14 +33,13 @@ One line per project under each profile's `projects_root`: next batch, what wait
 
 Ask the user, one question at a time: goal, deadline, the batches and their tickets, out of scope, what may be written to the tracker or the chat without asking. Then write the three files (progress: "Next: batch 1").
 
-## `<slug>`: one batch
+## `<slug>`: plan one batch
 
 1. **Read** `contract.md`, `progress.md`, the last 10 lines of `decisions.md`. Nothing else yet.
-2. **Check reality** yourself, compact output only: the open and recently merged PRs of the epic (`gh pr list --search <keys> --state all --json number,title,state,mergedAt`), one tracker query for every ticket of the contract, `git status -sb` of any worktree `progress.md` lists. Correct the stale lines of `progress.md` before acting.
-3. **Follow up** what moved: tracker stage of each ticket per the config's mapping, with the proof, within the contract's authorisations; release announcement as the config says; a plan whose batch is in prod moves to `<archive_root>/<yyyy>/<slug>/` (no link rewriting; the contract row keeps the PR link).
-4. **Propose** in 5 lines what changed and the batch to work on; wait for the user's OK.
-5. **Context**, only what this batch needs: the config's ticket-context agent for the tickets, one `Explore` per repo for the code, briefed to fetch and read `origin/<base>` (never the working tree), never run code, `path:line` per fact.
-6. **Plan**, in this session, with the user, in the files' language. At most ~60 lines:
+2. **Propose** in 3 lines the batch to plan (the one `progress.md` names next, unless the user named one) and its tickets; wait for the user's OK. If `progress.md` was last checked more than a few days ago, say that a `sync` session is due; do not run it here.
+3. **Ticket**: read the batch's tickets once from the tracker (description and comments). The config's ticket-context agent only for a named open question the ticket cannot answer (an owner, a past decision), briefed with that question.
+4. **Code**: one `Explore` per repo, briefed to fetch and read `origin/<base>` (never the working tree), never run code, and to answer for each change the batch needs: the files and `path:line` to change, the smallest change that fits the code's own structure, the existing tests that pin today's behaviour, where a new test goes. Use its `path:line` as given; read a file yourself only when a decision rests on it.
+5. **Plan**, in this session, with the user, in the files' language. At most ~60 lines:
 
    ```
    # Plan l<n> <tickets>: <title>
@@ -53,8 +52,15 @@ Ask the user, one question at a time: goal, deadline, the batches and their tick
    ```
 
    Tasks in build order, one commit each; the plan stops at the last commit. A risky batch: offer a fresh `general-purpose` review ("verify every path:line on origin/<base>, challenge the 3 claims the plan rests on, ignore style, report blockers only").
-7. **Decisions**: one at a time, problem, options with trade-offs, recommendation first. Each answer becomes a line in `decisions.md`.
-8. **Close**: write `l<n>_plan.md`, link it in the batch row of `contract.md`, rewrite `progress.md`, then tell the user: `/clear`, then `/implement <plan path>`.
+6. **Decisions**: every choice the tickets and `decisions.md` do not settle (scope beyond the tickets, a case they do not name, a change in another repo or for another consumer) goes to the user: one at a time, in plain words, the problem as the user sees it, options with trade-offs, recommendation first. Never settle one in the plan, even when the answer looks obvious; the plan holds only what the tickets and the user's answers decide. Each answer becomes a line in `decisions.md`.
+7. **Close**: write `l<n>_plan.md`, link it in the batch row of `contract.md`, update the batch's lines of `progress.md`, then tell the user: `/clear`, then `/implement <plan path>`.
+
+## `<slug> sync`: check reality, follow up
+
+1. **Read** `contract.md` and `progress.md`.
+2. **Check reality** yourself, compact output only: the open and recently merged PRs of the epic (`gh pr list --search <keys> --state all --json number,title,state,mergedAt`), one tracker query for every ticket of the contract, `git status -sb` of any worktree `progress.md` lists.
+3. **Follow up** what moved: tracker stage of each ticket per the config's mapping, with the proof, within the contract's authorisations; release announcement as the config says; a plan whose batch is in prod moves to `<archive_root>/<yyyy>/<slug>/` (no link rewriting; the contract row keeps the PR link).
+4. **Close**: rewrite `progress.md`, tell the user in 5 lines what moved and the next batch. No planning in this session.
 
 `progress.md`, rewritten whole:
 
@@ -70,6 +76,7 @@ State checked on <YYYY-MM-DD HH:MM>.
 ## Rules
 
 - Never a fact without a source: a command you ran, a report with `path:line`, a link you opened.
+- One batch per session. Any other request (another batch, a meeting prep, a side question needing research): say it belongs in a fresh session, and do it here only if the user insists.
 - Nothing public without the user's explicit OK, beyond the contract's standing authorisations: no push, PR, tracker write, chat post.
 - Everything to the user in the config's user language. A message ends with at most the one question of the current topic; other pending items live in `progress.md` and come back with their topic.
 - A departure from the plan or a business rule that differs between two places is a decision for the user, never settled on the side.
