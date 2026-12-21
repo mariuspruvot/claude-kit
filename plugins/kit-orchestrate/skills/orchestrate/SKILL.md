@@ -51,7 +51,7 @@ Ask the user, one question at a time: goal, deadline, the batches and their tick
    - Done when: <check or observable result>
    ```
 
-   Tasks in build order, one commit each; the plan stops at the last commit. A risky batch: offer a fresh `general-purpose` review ("verify every path:line on origin/<base>, challenge the 3 claims the plan rests on, ignore style, report blockers only").
+   Tasks in build order; the plan stops at the code: commit, push, PR and worktree removal are `/implement`'s job (one commit per repo), never a task. A risky batch: offer a fresh `general-purpose` review ("verify every path:line on origin/<base>, challenge the 3 claims the plan rests on, ignore style, report blockers only").
 6. **Decisions**: every choice the tickets and `decisions.md` do not settle (scope beyond the tickets, a case they do not name, a change in another repo or for another consumer) goes to the user: one at a time, in plain words, the problem as the user sees it, options with trade-offs, recommendation first. Never settle one in the plan, even when the answer looks obvious; the plan holds only what the tickets and the user's answers decide. Each answer becomes a line in `decisions.md`.
 7. **Close**: write `l<n>_plan.md`, link it in the batch row of `contract.md`, update the batch's lines of `progress.md`, then tell the user: `/clear`, then `/implement <plan path>`.
 
