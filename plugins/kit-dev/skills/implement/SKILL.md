@@ -1,7 +1,7 @@
 ---
 name: implement
 description: |
-  Builds an approved implementation plan in a git worktree: test first, checks once at the end, one checkpoint before push, then the PR. Use on "/implement <plan path>". Not for work that has no written plan yet.
+  Builds an approved implementation plan in a git worktree: test first, checks once at the end, one commit, one checkpoint before push, then the PR. Use on "/implement <plan path>". Not for work that has no written plan yet.
 argument-hint: "<plan path>"
 disable-model-invocation: true
 ---
@@ -19,25 +19,26 @@ Conventions (base branch, branch name, commit format, worktree location, PR targ
 - Read the plan whole. If the conventions put an issue key in the branch or commit, take it from the plan; no key in the plan, ask.
 - Repos: the ones the plan's files belong to. Unclear: ask before anything else.
 - Per repo: `git fetch`, then a worktree on a new branch from `origin/<base>`. An existing worktree on the same branch: reuse it; on another branch: stop and say so. Never work in the main checkout.
-- Python repo: load the `clean-code-python` skill now.
+- Code conventions come from the plan, the user's rules and the repo's CLAUDE.md: no style skill to load.
 
 ## 2. Each task, in order
 
 1. Write the test for the new behaviour or the bug (open an existing test file with the Read tool before editing it: a `cat` or `grep` does not count, and Edit refuses a file it has not read). Run only that test and show the failure: it must fail for the expected reason (an assertion, not an import error). A pure refactor or config change needs no new test: say so.
 2. Write the least code that makes it pass. Run that test again, plus the tests of the module you touched.
-3. One commit for the task, in the repo's format.
 
-No full test suite, lint or typecheck per task: they run once, in step 3.
+No commit, full test suite, lint or typecheck per task: they come once, in step 3.
 
-Independent repos (or disjoint files) with substantial work: hand each to a `kit-dev:implementer` agent in parallel, with a self-contained brief (the task verbatim, the worktree path, the commit rule, "never push"), then check each `git log -1` and `git status` yourself. Otherwise stay inline.
+Independent repos (or disjoint files) with substantial work: hand each to a `kit-dev:implementer` agent in parallel, with a self-contained brief (the task verbatim, the worktree path, "commit once when done, never push"), then check each `git log -1` and `git status` yourself. Otherwise stay inline.
 
 The plan is the scope. The plan turns out wrong, ambiguous or incomplete: stop and ask, do not improvise around it.
 
 ## 3. Check once
 
-Per repo, once all tasks are committed: the repo's tests for the touched area, lint and typecheck (commands from its CLAUDE.md), quiet output: failures only (`-q`, no full logs in the conversation). Fix what fails, rerun only what failed, one commit. Never skip, delete or loosen a test.
+Per repo, once all tasks are done: the repo's tests for the touched area, lint and typecheck (commands from its CLAUDE.md), quiet output: failures only (`-q`, no full logs in the conversation). Fix what fails, rerun only what failed. Never skip, delete or loosen a test.
 
-Then read your own diff against `origin/<base>` once, against the plan: every change maps to a task, no suppression comment, no issue key in code, no assertion that passes on any error. No review subagent: the user asks for `/code-review` when the diff needs one.
+Then stage everything (`git add -A`) and read your own diff once (`git diff --cached origin/<base>`, new files included), against the plan: every change maps to a task, no suppression comment, no issue key in code, no assertion that passes on any error. No review subagent: the user asks for `/code-review` when the diff needs one.
+
+Then one commit per repo, in the repo's format, its message listing the plan's tasks.
 
 ## 4. Checkpoint, the only one
 

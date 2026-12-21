@@ -1,6 +1,6 @@
 ---
 name: clean-code-python
-description: Clean code and clean architecture rules for Python. Use when writing, simplifying or reviewing Python code. Loaded by /implement in Python repos and preloaded by the implementer agent.
+description: Clean code and clean architecture rules for Python. Use when writing, simplifying or reviewing Python code. Preloaded by the implementer agent.
 user-invocable: false
 ---
 
