@@ -68,7 +68,7 @@ A minimal `~/.claude/CLAUDE.md` block the kit can use:
 
 ### kit-orchestrate
 
-- **`/orchestrate` skill.** Works an epic one batch per session. Each session reads three capped files (contract, progress, decisions), plans the batch with you, writes the plan and hands it to `/clear` then `/implement`. `/orchestrate <slug> sync`, in its own session, checks the state against the git host and the tracker and follows up what moved (tracker stages, announcements, archive). You stay the orchestrator; no agent sits between you and the plan.
+- **`/orchestrate` skill.** Works an epic one batch per session. Each session reads three capped files (contract, progress, decisions), plans the batch with you, writes the plan and hands it to `/clear` then `/implement`. `/orchestrate <slug> sync`, in its own session, checks the state against the git host and the tracker and follows up what moved (tracker stages, announcements, archive). With `board: kanban` in the config, it also keeps one Obsidian Kanban board per project, as a view. You stay the orchestrator; no agent sits between you and the plan.
 
 ### kit-dev
 
