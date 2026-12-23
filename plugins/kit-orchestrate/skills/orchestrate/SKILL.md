@@ -12,7 +12,7 @@ The user is the orchestrator; this session is their hands for one batch. It read
 
 ## Config
 
-Read the profile's config first: `~/.config/claude-kit/orchestrate.md` (profile `default`) or `~/.config/claude-kit/orchestrate/<name>.md`. It gives `projects_root`, `archive_root`, the notes and link rules, the tracker and its stage mapping, what may be written to it, announcements, the user's language, the knowledge base and extra rules. `init` takes the profile as argument and writes it as `profile:` in the contract's frontmatter; other modes find the project under each profile's `projects_root` and use its `profile:` (`default` when absent). Missing file: stop and say to copy `${CLAUDE_PLUGIN_ROOT}/config.example.md` there.
+Read the profile's config first: `~/.config/claude-kit/orchestrate.md` (profile `default`) or `~/.config/claude-kit/orchestrate/<name>.md`. It gives `projects_root`, `archive_root`, the notes and link rules, whether projects have a board, the tracker and its stage mapping, what may be written to it, announcements, the user's language, the knowledge base and extra rules. `init` takes the profile as argument and writes it as `profile:` in the contract's frontmatter; other modes find the project under each profile's `projects_root` and use its `profile:` (`default` when absent). Missing file: stop and say to copy `${CLAUDE_PLUGIN_ROOT}/config.example.md` there.
 
 ## Project folder: `<projects_root>/<slug>/`
 
@@ -23,7 +23,47 @@ Read the profile's config first: `~/.config/claude-kit/orchestrate.md` (profile 
 | `decisions.md` | one line per decision: date, decision, why in a few words, link to its source | 100 lines |
 | `l<n>_plan.md` | the plan of batch n, while it is not in prod | |
 
-Nothing else. Scratch reports go in the session scratchpad. No journal: git, the tracker and the chat are the history. Over a cap: cut, never move the excess to another file. One source of truth per fact: status in the tracker, PR state on the git host, detail in the plan.
+Nothing else, except the board when the config turns it on. Scratch reports go in the session scratchpad. No journal: git, the tracker and the chat are the history. Over a cap: cut, never move the excess to another file. One source of truth per fact: status in the tracker, PR state on the git host, detail in the plan.
+
+## Board (only when the config says `board: kanban`)
+
+`<slug>_board.md` in the project folder, in the format of Obsidian's Kanban plugin: a view of the batches for the user, never a source. Never read a status from it; when it disagrees with `progress.md` or a PR, the board is wrong. One card per batch, `- [ ] L<n> <title>` plus its target or its PR link:
+
+| Column | The batch |
+|---|---|
+| Backlog | has no plan yet |
+| Planned | has its `l<n>_plan.md`, no code yet |
+| In progress | has a worktree or a branch, no PR |
+| PR open | has an open PR |
+| Done | is in prod; card checked, `- [x]`, with the date |
+
+A new board is exactly this, cards added:
+
+````
+---
+
+kanban-plugin: board
+
+---
+
+## Backlog
+
+## Planned
+
+## In progress
+
+## PR open
+
+## Done
+
+%% kanban:settings
+```
+{"kanban-plugin":"board"}
+```
+%%
+````
+
+Move whole card lines and keep the header, the settings block and any card the user added. Board missing: create it from the contract's batches. No `board` line in the config, or `board: none`: no board, never create one.
 
 ## `list`
 
@@ -31,7 +71,7 @@ One line per project under each profile's `projects_root`: next batch, what wait
 
 ## `init <slug> [profile]`
 
-Ask the user, one question at a time: goal, deadline, the batches and their tickets, out of scope, what may be written to the tracker or the chat without asking. Then write the three files (progress: "Next: batch 1").
+Ask the user, one question at a time: goal, deadline, the batches and their tickets, out of scope, what may be written to the tracker or the chat without asking. Then write the three files (progress: "Next: batch 1") and, if the config turns it on, the board with every batch in Backlog. If the project already has an index note, link the new files from it.
 
 ## `<slug>`: plan one batch
 
@@ -53,14 +93,14 @@ Ask the user, one question at a time: goal, deadline, the batches and their tick
 
    Tasks in build order; the plan stops at the code: commit, push, PR and worktree removal are `/implement`'s job (one commit per repo), never a task. A risky batch: offer a fresh `general-purpose` review ("verify every path:line on origin/<base>, challenge the 3 claims the plan rests on, ignore style, report blockers only").
 6. **Decisions**: every choice the tickets and `decisions.md` do not settle (scope beyond the tickets, a case they do not name, a change in another repo or for another consumer) goes to the user: one at a time, in plain words, the problem as the user sees it, options with trade-offs, recommendation first. Never settle one in the plan, even when the answer looks obvious; the plan holds only what the tickets and the user's answers decide. Each answer becomes a line in `decisions.md`.
-7. **Close**: write `l<n>_plan.md`, link it in the batch row of `contract.md`, update the batch's lines of `progress.md`, then tell the user: `/clear`, then `/implement <plan path>`.
+7. **Close**: write `l<n>_plan.md`, link it in the batch row of `contract.md`, update the batch's lines of `progress.md`, move its card to Planned (board on), then tell the user: `/clear`, then `/implement <plan path>`.
 
 ## `<slug> sync`: check reality, follow up
 
 1. **Read** `contract.md` and `progress.md`.
 2. **Check reality** yourself, compact output only: the open and recently merged PRs of the epic (`gh pr list --search <keys> --state all --json number,title,state,mergedAt`), one tracker query for every ticket of the contract, `git status -sb` of any worktree `progress.md` lists.
 3. **Follow up** what moved: tracker stage of each ticket per the config's mapping, with the proof, within the contract's authorisations; release announcement as the config says; a plan whose batch is in prod moves to `<archive_root>/<yyyy>/<slug>/` (no link rewriting; the contract row keeps the PR link).
-4. **Close**: rewrite `progress.md`, tell the user in 5 lines what moved and the next batch. No planning in this session.
+4. **Close**: rewrite `progress.md`, move the cards to match it (board on), tell the user in 5 lines what moved and the next batch. No planning in this session.
 
 `progress.md`, rewritten whole:
 

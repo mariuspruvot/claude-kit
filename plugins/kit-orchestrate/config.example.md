@@ -11,6 +11,7 @@ CLAUDE.md or rules, where /implement reads them too. Project facts go in the pro
 - archive_root: `~/notes/archive` (plans of batches in prod move to `<archive_root>/<yyyy>/<slug>/`)
 - notes rules: none (or a file to read before creating any file, e.g. `~/notes/CLAUDE.md`)
 - link style: relative Markdown links
+- board: `none` (or `kanban`: a `<slug>_board.md` per project for Obsidian's Kanban plugin, a view kept by `/orchestrate`, never a source)
 
 ## Tracker
 
