@@ -76,7 +76,7 @@ Ask the user, one question at a time: goal, deadline, the batches and their tick
 ## `<slug>`: plan one batch
 
 1. **Read** `contract.md`, `progress.md`, the last 10 lines of `decisions.md`. Nothing else yet.
-2. **Propose** in 3 lines the batch to plan (the one `progress.md` names next, unless the user named one) and its tickets; wait for the user's OK. If `progress.md` was last checked more than a few days ago, say that a `sync` session is due; do not run it here.
+2. **Propose** in 3 lines the batch to plan (the one `progress.md` names next, unless the user named one) and its tickets; wait for the user's OK. If `progress.md` was last checked more than a few days ago, say that a `sync` session is due; do not run it here. If the batch rests on an assumption nobody has tested, and the user has a `demo` skill, offer `/clear` then `/demo <question>` instead of a plan; the user decides, and the next planning session records the verdict in `decisions.md`.
 3. **Ticket**: read the batch's tickets once from the tracker (description and comments). The config's ticket-context agent only for a named open question the ticket cannot answer (an owner, a past decision), briefed with that question.
 4. **Code**: one `Explore` per repo, briefed to fetch and read `origin/<base>` (never the working tree), never run code, and to answer for each change the batch needs: the files and `path:line` to change, the smallest change that fits the code's own structure, the existing tests that pin today's behaviour, where a new test goes. Use its `path:line` as given; read a file yourself only when a decision rests on it.
 5. **Plan**, in this session, with the user, in the files' language. At most ~60 lines:
